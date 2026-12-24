@@ -118,11 +118,18 @@ final class Commands {
                             "flags", ((d.quick() ? " G" : "") + (d.pauseMenu() ? " ESC" : "") + (d.commands().isEmpty() ? "" : " /" + String.join(" /", d.commands()))).strip());
                 }
                 case "open" -> {
-                    Player target = args.length >= 3 ? Bukkit.getPlayerExact(args[2]) : self;
                     if (args.length < 2) c.send(sender, "help", "label", "legendarydialog");
                     else if (args.length >= 3 && !sender.hasPermission("legendarydialog.open.others")) c.send(sender, "no-permission");
-                    else if (target == null) c.send(sender, args.length >= 3 ? "player-not-found" : "player-only", "player", args.length >= 3 ? args[2] : "");
-                    else plugin.manager().open(target, args[1].toLowerCase(Locale.ROOT));
+                    else if (args.length >= 3) {
+                        String targetName = args[2], dialogId = args[1].toLowerCase(Locale.ROOT);
+                        // Bukkit's online-player lookup is global state on Folia.
+                        plugin.sched().global(() -> {
+                            Player target = Bukkit.getPlayerExact(targetName);
+                            if (target == null) sendToSender(sender, () -> c.send(sender, "player-not-found", "player", targetName));
+                            else plugin.manager().open(target, dialogId);
+                        });
+                    } else if (self == null) c.send(sender, "player-only");
+                    else plugin.manager().open(self, args[1].toLowerCase(Locale.ROOT));
                 }
                 case "editor" -> {
                     if (self == null) c.send(sender, "player-only");
@@ -134,9 +141,17 @@ final class Commands {
                 case "test" -> { if (self != null) plugin.manager().open(self, "legendary_test"); else c.send(sender, "player-only"); }
                 case "diag" -> {
                     String targetName = args.length >= 2 ? args[1] : null;
-                    Player target = targetName == null ? self : Bukkit.getPlayerExact(targetName);
-                    if (target == null) c.send(sender, targetName != null ? "player-not-found" : "player-only", "player", targetName == null ? "" : targetName);
-                    else diag(sender, target, targetName == null ? target.getName() : targetName);
+                    if (targetName == null) {
+                        if (self == null) c.send(sender, "player-only");
+                        else diag(sender, self, self.getName());
+                    } else {
+                        // Resolve online players on the global scheduler, then inspect on that player's region.
+                        plugin.sched().global(() -> {
+                            Player target = Bukkit.getPlayerExact(targetName);
+                            if (target == null) sendToSender(sender, () -> c.send(sender, "player-not-found", "player", targetName));
+                            else diag(sender, target, targetName);
+                        });
+                    }
                 }
                 default -> c.send(sender, "help", "label", label);
             }
