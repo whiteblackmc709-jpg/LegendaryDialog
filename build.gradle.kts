@@ -12,12 +12,16 @@ val coreApi = "1.20.4-R0.1-SNAPSHOT"
 val nativeApi = providers.gradleProperty("nativePaperVersion").getOrElse("1.21.7-R0.1-SNAPSHOT")
 
 repositories {
-    mavenCentral()
+    // Resolve platform-specific artifacts from their owning repositories before falling back to Maven Central.
     maven("https://repo.papermc.io/repository/maven-public/") { name = "papermc" }
     maven("https://repo.extendedclip.com/releases/") { name = "placeholderapi" }
     maven("https://repo.opencollab.dev/main/") { name = "opencollab" }      // Floodgate + Cumulus
     maven("https://repo.viaversion.com") { name = "viaversion" }
     maven("https://jitpack.io") { name = "jitpack" }                         // VaultAPI
+
+    // Google-hosted Maven Central mirror reduces CI bursts; canonical Central remains the final fallback.
+    maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "mavenCentralMirror" }
+    mavenCentral()
 }
 
 sourceSets {
