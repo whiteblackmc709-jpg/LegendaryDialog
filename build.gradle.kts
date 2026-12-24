@@ -43,6 +43,9 @@ dependencies {
         compileOnly(it)
         add("nativeuiCompileOnly", it)
     }
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -59,6 +62,9 @@ tasks {
         options.encoding = "UTF-8"
         options.release.set(21)            // Dialog API servers (1.21.6+) always run Java 21
         options.compilerArgs.add("-parameters")
+    }
+    test {
+        useJUnitPlatform()
     }
     processResources {
         filteringCharset = "UTF-8"
