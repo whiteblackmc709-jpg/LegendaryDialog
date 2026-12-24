@@ -113,7 +113,9 @@ title: "Trung tâm"
 columns: 2
 button_width: 160
 dialogs: [quick_menu, pay_form, player_settings]   # id các dialog được liệt kê
-exit: { label: "Đóng", actions: ["[close]"] }
+exit_button:
+  label: "Đóng"
+  actions: ["[close]"]
 ```
 Trên Paper 1.21.7+ client tự mở các dialog trong danh sách (DialogListType). Các dialog được liệt kê tự động được đưa vào registry lúc khởi động nên cần **restart** khi thay đổi danh sách. Chest / Bedrock nhận các nút `[dialog]` được sinh tự động. Có thể thêm `registry: true` vào bất kỳ dialog nào để buộc đăng ký vào registry.
 
