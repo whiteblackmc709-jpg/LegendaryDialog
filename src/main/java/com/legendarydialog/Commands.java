@@ -133,26 +133,48 @@ final class Commands {
                 }
                 case "test" -> { if (self != null) plugin.manager().open(self, "legendary_test"); else c.send(sender, "player-only"); }
                 case "diag" -> {
-                    Player target = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : self;
-                    if (target == null) c.send(sender, args.length >= 2 ? "player-not-found" : "player-only", "player", args.length >= 2 ? args[1] : "");
-                    else diag(sender, target);
+                    String targetName = args.length >= 2 ? args[1] : null;
+                    Player target = targetName == null ? self : Bukkit.getPlayerExact(targetName);
+                    if (target == null) c.send(sender, targetName != null ? "player-not-found" : "player-only", "player", targetName == null ? "" : targetName);
+                    else diag(sender, target, targetName == null ? target.getName() : targetName);
                 }
                 default -> c.send(sender, "help", "label", label);
             }
             return true;
         }
 
-        /** Why this player gets the native dialog, a Bedrock form or the chest GUI. Reads only caches: safe from any thread. */
-        private void diag(CommandSender sender, Player target) {
-            ConfigManager c = plugin.config();
-            DialogRouter router = plugin.router();
-            DialogRouter.Route route = router.explain(target);
-            int protocol = plugin.hooks().protocol(target.getUniqueId());
-            java.util.Locale locale = ConfigManager.localeOf(target);
-            c.send(sender, "diag", "player", target.getName(), "platform", route.platform().name(),
-                    "adapter", router.adapterFor(target).getClass().getSimpleName(), "reason_raw", c.raw(sender, "diag-reason-" + route.reason()),
-                    "server", router.server().major() + "." + router.server().minor() + "." + router.server().patch(), "protocol", protocol == -1 ? "?" : String.valueOf(protocol),
-                    "locale", locale == null ? "?" : locale.toString(), "bedrock", String.valueOf(plugin.hooks().bedrock(target.getUniqueId())));
+        /**
+         * Inspect the target on the target's owning region. Folia does not allow reading another player's state
+         * from the command sender's region. Send the result back on the sender's owning region as well.
+         */
+        private void diag(CommandSender sender, Player target, String targetName) {
+            Runnable inspect = () -> {
+                if (!target.isOnline()) {
+                    sendToSender(sender, () -> plugin.config().send(sender, "player-not-found", "player", targetName));
+                    return;
+                }
+
+                ConfigManager c = plugin.config();
+                DialogRouter router = plugin.router();
+                DialogRouter.Route route = router.explain(target);
+                int protocol = plugin.hooks().protocol(target.getUniqueId());
+                java.util.Locale locale = ConfigManager.localeOf(target);
+                Runnable output = () -> c.send(sender, "diag", "player", targetName, "platform", route.platform().name(),
+                        "adapter", router.adapterFor(target).getClass().getSimpleName(), "reason_raw", c.raw(sender, "diag-reason-" + route.reason()),
+                        "server", router.server().major() + "." + router.server().minor() + "." + router.server().patch(),
+                        "protocol", protocol == -1 ? "?" : String.valueOf(protocol),
+                        "locale", locale == null ? "?" : locale.toString(),
+                        "bedrock", String.valueOf(plugin.hooks().bedrock(target.getUniqueId())));
+                sendToSender(sender, output);
+            };
+
+            if (sender == target) inspect.run();
+            else plugin.sched().entity(target, inspect);
+        }
+
+        private void sendToSender(CommandSender sender, Runnable task) {
+            if (sender instanceof Player player) plugin.sched().entity(player, task);
+            else plugin.sched().global(task);
         }
 
         private void reload(CommandSender sender) {
