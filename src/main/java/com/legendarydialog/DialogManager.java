@@ -328,15 +328,26 @@ public final class DialogManager {
     public void next(Player p, String id) { launch(p, id, new Opts(Map.of(), null, Mode.PUSH, true)); }
 
     private void launch(Player p, String id, Opts o) {
-        DialogConfig cfg = plugin.config().dialog(id);
-        if (cfg == null) plugin.config().send(p, "dialog-not-found", "id", id);
-        else open(p, cfg, o);
+        if (p == null) return;
+        // Resolve the dialog and send player-facing messages only on the player's owning thread (Folia-safe).
+        plugin.sched().entity(p, () -> {
+            if (!p.isOnline()) return;
+            DialogConfig cfg = plugin.config().dialog(id);
+            if (cfg == null) plugin.config().send(p, "dialog-not-found", "id", id);
+            else openNow(p, cfg, o);
+        });
     }
 
+    /** Public API entry point: all Player access is deferred to the player's entity scheduler. */
     public void open(Player p, DialogConfig cfg, Opts o) {
+        if (p != null) plugin.sched().entity(p, () -> openNow(p, cfg, o));
+    }
+
+    /** Must run on the player's owning thread. */
+    private void openNow(Player p, DialogConfig cfg, Opts o) {
         if (!p.isOnline()) return;
         sessions.computeIfAbsent(p.getUniqueId(), k -> new Session()).epoch.incrementAndGet();
-        plugin.sched().entity(p, () -> doOpen(p, cfg, o));
+        doOpen(p, cfg, o);
     }
 
     public void back(Player p) {
