@@ -1,0 +1,77 @@
+# ============================================================
+#  LegendaryDialog - lang/en_us.yml   (English; used by players whose client language is English)
+#  Add more files named after the client language: vi_vn.yml, de_de.yml, fr.yml ...
+#  Keys you leave out fall back to language.default, then to messages.yml.
+#  Dialog files can use these texts too:  title: "{t:menu.title}"  (add the key below, e.g. menu: { title: "..." })
+# ============================================================
+prefix: "<#00E5FF><bold>SMP</bold> <#4A5568>┃ <#E2E8F0>"
+plain: "{message_raw}"
+error-prefix: "<#EF476F>✖ "
+
+no-permission: "<#EF476F>You do not have permission to do that."
+player-only: "<#EF476F>This command is for players only."
+player-not-found: "<#EF476F>Player <#FFD166>{player}<#EF476F> was not found."
+dialog-not-found: "<#EF476F>Menu <#FFD166>{id}<#EF476F> was not found."
+dialog-error: "<#EF476F>This menu cannot be opened right now. Please tell an administrator."
+requirement-failed: "<#EF476F>You do not meet the requirements for this option."
+
+validation-required: "Please enter <#FFD166>{label}</#FFD166>."
+validation-too-long: "<#FFD166>{label}</#FFD166> can have at most {max} characters."
+validation-integer: "<#FFD166>{label}</#FFD166> must be a whole number."
+validation-number: "<#FFD166>{label}</#FFD166> must be a valid number."
+validation-money: "<#FFD166>{label}</#FFD166> must be a positive number, e.g. 1000 or 50k."
+validation-range: "<#FFD166>{label}</#FFD166> must be between <#FFD166>{min}</#FFD166> and <#FFD166>{max}</#FFD166>."
+validation-option: "The choice for <#FFD166>{label}</#FFD166> is not valid."
+validation-player: "Player <#FFD166>{input}</#FFD166> is not online."
+validation-self: "You cannot send to yourself."
+validation-regex: "<#FFD166>{label}</#FFD166> contains invalid characters."
+
+unsafe-input: "<#EF476F>Your input contained unsafe characters and was blocked."
+economy-unavailable: "<#EF476F>The economy is not available right now."
+not-enough-money: "<#EF476F>You do not have enough money."
+luckperms-unavailable: "<#EF476F>LuckPerms is not installed."
+click-to-open: "<#E2E8F0>Click to open the link: <#00E5FF><u>{url}</u>"
+click-to-copy: "<#E2E8F0>Click here to copy."
+
+bedrock-send-failed: "<#EF476F>The form could not be sent to your Bedrock device."
+legacy-upgrade: "<#FFD166>This interface is not fully available on your version. Upgrade Minecraft Java to <#E2E8F0>1.21.6+<#FFD166> for the full experience."
+
+legacy-input-value: "<#A8B2D1>Value: <#FFD166>{value}"
+legacy-input-empty: "<#8892B0>(empty)"
+legacy-click-type: "<#4A5568>▸ <#8892B0>Click to type in chat"
+legacy-slider-range: "<#8892B0>Range {min} - {max}"
+legacy-slider-hint: "<#4A5568>▸ <#8892B0>Left click <#06D6A0>+{a} <#4A5568>┃ <#8892B0>Right click <#EF476F>-{a}"
+legacy-slider-hint2: "<#4A5568>▸ <#8892B0>Shift <#06D6A0>±{b} <#4A5568>┃ <#8892B0>Q key <#06D6A0>+{c} <#4A5568>┃ <#8892B0>Ctrl+Q <#EF476F>-{c}"
+legacy-toggle-on: "<#06D6A0>✔ On"
+legacy-toggle-off: "<#EF476F>✖ Off"
+legacy-toggle-hint: "<#4A5568>▸ <#8892B0>Click to switch"
+legacy-option-selected: "<#00E5FF>▸ <#E2E8F0>{option_raw}"
+legacy-option: "<#8892B0>  {option_raw}"
+legacy-prev: "<#E2E8F0>← Previous page"
+legacy-next: "<#E2E8F0>Next page →"
+legacy-page-info: "<#8892B0>Page <#FFD166>{page}<#8892B0>/<#FFD166>{pages}"
+legacy-dropdown-hint: "<#4A5568>▸ <#8892B0>Left: next <#4A5568>┃ <#8892B0>Right: previous"
+prompt-input: "<#E2E8F0>Type <#FFD166>{label}</#FFD166> in chat <#8892B0>{hint}<newline><#4A5568>▸ <#8892B0>Type <#E2E8F0>cancel <#8892B0>to abort (30 seconds)"
+prompt-cancelled: "<#A8B2D1>Input cancelled."
+prompt-timeout: "<#A8B2D1>Timed out, back to the menu."
+
+editor-native-only: "<#EF476F>The editor needs a Paper 1.21.6+ server and a Java 1.21.6+ client. Edit the file in plugins/LegendaryDialog/dialogs/ and run /legendarydialog reload."
+editor-load-failed: "<#EF476F>Could not read the menu file: <#A8B2D1>{error}"
+editor-expired: "<#FFD166>The editing session expired, reopen it with /legendarydialog editor."
+
+help: "<#00E5FF><bold>LegendaryDialog</bold><newline><#4A5568>▸ <#E2E8F0>/{label} reload <#8892B0>reload configuration<newline><#4A5568>▸ <#E2E8F0>/{label} list <#8892B0>list menus<newline><#4A5568>▸ <#E2E8F0>/{label} open <id> [player] <#8892B0>open a menu<newline><#4A5568>▸ <#E2E8F0>/{label} editor <id> <#8892B0>edit in game<newline><#4A5568>▸ <#E2E8F0>/{label} test <#8892B0>menu with every input type<newline><#4A5568>▸ <#E2E8F0>/{label} diag [player] <#8892B0>why a player gets which interface"
+reload-start: "<#A8B2D1>Reloading..."
+reload-done: "<#06D6A0>✔ <#E2E8F0>Reloaded <#FFD166>{count} <#E2E8F0>menus in <#FFD166>{ms}ms <#4A5568>┃ <#A8B2D1>{failed} errors"
+reload-failed: "<#EF476F>✖ Reload failed: <#A8B2D1>{error}"
+reload-problem: "<#FFD166>• <#A8B2D1>{problem}"
+reload-more-problems: "<#8892B0>...and {count} more warnings in the console."
+list-header: "<#E2E8F0>Loaded menus <#4A5568>┃ <#FFD166>{count}"
+list-entry: "<#4A5568>• <#E2E8F0>{id} <#8892B0>{flags}"
+
+diag: "<#00E5FF><bold>Diagnostics</bold> <#A8B2D1>{player}<newline><#4A5568>▸ <#8892B0>Interface <#FFD166>{platform} <#4A5568>┃ <#8892B0>Adapter <#FFD166>{adapter}<newline><#4A5568>▸ <#8892B0>Reason <#E2E8F0>{reason_raw}<newline><#4A5568>▸ <#8892B0>Server <#E2E8F0>{server} <#4A5568>┃ <#8892B0>Protocol <#E2E8F0>{protocol} <#4A5568>┃ <#8892B0>Language <#E2E8F0>{locale} <#4A5568>┃ <#8892B0>Bedrock <#E2E8F0>{bedrock}"
+diag-reason-native: "client and server both support native dialogs"
+diag-reason-bedrock: "Bedrock player via Floodgate, gets a Cumulus form"
+diag-reason-bedrock-disabled: "Bedrock player but fallback.bedrock.enabled is false"
+diag-reason-server-old: "server Paper version is older than fallback.native-min-server"
+diag-reason-client-old: "client protocol is lower than fallback.native-min-protocol"
+diag-reason-no-native-api: "the nativeui module is not loaded (server has no Dialog API)"

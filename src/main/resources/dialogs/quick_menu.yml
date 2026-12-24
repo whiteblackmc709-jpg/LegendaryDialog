@@ -1,0 +1,75 @@
+# ============================================================
+#  quick_menu - main menu: G key (Quick Actions), ESC pause menu, /menu
+# ============================================================
+title: "<gradient:#00F5A0:#00D9F5><bold>QUICK MENU</bold></gradient>"
+external_title: "<gradient:#00F5A0:#00D9F5>Quick Menu</gradient>"   # label of the entry in the G / ESC list
+type: multi_action
+columns: 2                 # 2 balanced columns: RTP | Pay  /  Auction | Settings
+button_width: 150
+can_close_with_escape: true
+after_action: close
+
+quick_action: true         # appears when pressing G           (restart needed to change)
+pause_menu: true           # appears in the ESC pause screen   (restart needed to change)
+commands: [menu, m]        # dynamic commands, hot-reloadable
+
+# Header: 1 greeting line + 3 key stats separated by ┃  (personalised when opened with /menu or from a button)
+body:
+  header:
+    type: message
+    width: 310
+    text:
+      - "<#A8B2D1>Xin chào, <white>%player_name%"
+      - "<#A8B2D1>Số dư <#FFD166>⛃ %vault_eco_balance_formatted% <#4A5568>┃ <#A8B2D1>Online <#FFD166>%statistic_hours_played%h <#4A5568>┃ <#A8B2D1>Ping <#06D6A0>⚡%player_ping%ms"
+
+# G / ESC entries are rendered by the client without a player, so they cannot show live stats.
+# This replaces the header ONLY in that copy (use /menu to see your balance and ping).
+static_body:
+  header:
+    type: message
+    width: 310
+    text:
+      - "<#A8B2D1>Chọn nhanh một chức năng bên dưới."
+      - "<#8892B0>Dùng <#E2E8F0>/menu <#8892B0>để xem số dư và ping của bạn."
+
+buttons:
+  rtp:
+    label: "<white>Dịch Chuyển Ngẫu Nhiên"
+    icon: ENDER_PEARL
+    tooltip: "<#8892B0>Tới một nơi an toàn ngẫu nhiên"
+    width: 150
+    actions:
+      - "[player] rtp"
+      - "[close]"
+  pay:
+    label: "<white>Chuyển Tiền"
+    icon: GOLD_INGOT
+    tooltip: "<#8892B0>Gửi tiền cho người chơi khác"
+    width: 150
+    actions:
+      - "[dialog] pay_form"
+  auction:
+    label: "<white>Chợ Đấu Giá"
+    icon: EMERALD
+    tooltip: "<#8892B0>Mua bán vật phẩm với mọi người"
+    width: 150
+    actions:
+      - "[player] ah"
+      - "[close]"
+  settings:
+    label: "<white>Cài Đặt"
+    icon: COMPARATOR
+    tooltip: "<#8892B0>TPA, tin nhắn, scoreboard..."
+    width: 150
+    actions:
+      - "[dialog] player_settings"
+
+# icon: item shown in the chest-GUI version (servers/clients without native dialogs)
+# Footer: always last, same position in every menu (reflex habit)
+exit_button:
+  label: "<#EF476F>✖ Đóng"
+  icon: BARRIER
+  tooltip: "<#8892B0>Đóng menu"
+  width: 310
+  actions:
+    - "[close]"

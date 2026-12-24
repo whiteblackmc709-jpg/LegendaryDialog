@@ -1,0 +1,63 @@
+# ============================================================
+#  pay_form - /pay form.  /pay  or  /pay <player> <amount>  (pre-fills the fields)
+# ============================================================
+title: "<gradient:#00F5A0:#00D9F5><bold>CHUYỂN TIỀN</bold></gradient>"
+type: multi_action
+columns: 1
+button_width: 310
+commands: [pay]            # needs commands.override-existing: true in config.yml to replace another plugin's /pay
+after_action: close
+
+body:
+  header:
+    type: message
+    width: 310
+    text:
+      - "<#A8B2D1>Gửi tiền nhanh cho người chơi đang online."
+      - "<#A8B2D1>Số dư <#FFD166>⛃ %vault_eco_balance_formatted%"
+
+inputs:
+  target:
+    type: text
+    label: "<#E2E8F0>Người nhận"
+    placeholder: "Nhập tên người chơi..."     # shown as a muted hint next to the label
+    width: 310
+    max_length: 16
+    validation:
+      type: player           # must be online
+      not_self: true         # cannot pay yourself
+      required: true
+  amount:
+    type: text
+    label: "<#E2E8F0>Số tiền"
+    placeholder: "Ví dụ: 1000, 50k..."
+    width: 310
+    max_length: 12
+    validation:
+      type: money            # positive number, accepts 1000 / 1,000 / $1000 / 50k / 2.5m (normalised to a plain number)
+      min: 1
+      max: 1000000000
+      required: true
+
+buttons:
+  send:
+    label: "<#06D6A0>✔ Xác Nhận Chuyển"
+    icon: LIME_DYE
+    tooltip: "<#8892B0>Kiểm tra số dư rồi gửi tiền"
+    click_requirement:       # evaluated AFTER validation, with the typed values
+      deny_reason: "Bạn không đủ tiền để chuyển <#FFD166>⛃ %input_amount%</#FFD166>."
+      requirements:
+        - "money >= %input_amount%"
+    actions:
+      - "[player] pay %input_target% %input_amount%"
+      - "[sound] success"
+      - "[message] {prefix}<#06D6A0>✔ <#E2E8F0>Đã chuyển <#FFD166>⛃ %input_amount% <#E2E8F0>cho <white>%input_target%"
+      - "[close]"
+
+exit_button:
+  label: "<#A8B2D1>← Quay Lại"
+  icon: ARROW
+  tooltip: "<#8892B0>Trở về menu trước"
+  width: 310
+  actions:
+    - "[back]"

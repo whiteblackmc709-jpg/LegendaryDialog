@@ -1,0 +1,184 @@
+package com.legendarydialog;
+
+import com.legendarydialog.DialogConfig.*;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandMap;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** /legendarydialog admin command, plus the per-dialog commands (/menu, /pay...) registered straight into the CommandMap. */
+final class Commands {
+
+    private final LegendaryDialogPlugin plugin;
+    private final Map<String, Command> dynamic = new HashMap<>();
+
+    Commands(LegendaryDialogPlugin plugin) {
+        this.plugin = plugin;
+        Util.commandMap().register("legendarydialog", new Admin());
+    }
+
+    /** Global thread / startup. Removes the previous set, then registers every dialog's `commands:`. */
+    synchronized void sync(Collection<DialogConfig> dialogs) {
+        unregisterAll();
+        CommandMap map = Util.commandMap();
+        Map<String, Command> known = map.getKnownCommands();
+        for (DialogConfig cfg : dialogs) for (String label : cfg.commands()) {
+            Command existing = known.get(label);
+            if (dynamic.containsKey(label)) { plugin.getLogger().warning("Dialog '" + cfg.id() + "': /" + label + " is already used by another dialog, skipped."); continue; }
+            if (existing != null) {
+                if (!plugin.config().settings().overrideCommands()) {
+                    plugin.getLogger().warning("Dialog '" + cfg.id() + "': /" + label + " belongs to another plugin. Set commands.override-existing: true in config.yml to replace it.");
+                    continue;
+                }
+                known.values().removeIf(c -> c == existing);
+            }
+            Command c = new Dynamic(label, cfg.id());
+            map.register("legendarydialog", c);
+            dynamic.put(label, c);
+        }
+        Bukkit.getOnlinePlayers().forEach(p -> plugin.sched().entity(p, p::updateCommands));
+    }
+
+    synchronized void unregisterAll() {
+        Map<String, Command> known = Util.commandMap().getKnownCommands();
+        dynamic.values().forEach(c -> { c.unregister(Util.commandMap()); known.values().removeIf(x -> x == c); });
+        dynamic.clear();
+    }
+
+    /** /menu, /pay... : looked up at execution time so reloads never leave a stale dialog. Arguments pre-fill the inputs. */
+    private final class Dynamic extends Command {
+        private final String dialogId;
+
+        Dynamic(String label, String dialogId) {
+            super(label, "Opens the " + dialogId + " dialog", "/" + label, List.of());
+            this.dialogId = dialogId;
+        }
+
+        @Override
+        public boolean execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
+            DialogConfig cfg = plugin.config().dialog(dialogId);
+            if (!(sender instanceof Player p)) plugin.config().send(sender, "player-only");
+            else if (cfg == null) plugin.config().send(p, "dialog-not-found", "id", dialogId);
+            else if (!cfg.permission().isBlank() && !p.hasPermission(cfg.permission())) plugin.config().send(p, "no-permission");
+            else {
+                Map<String, String> prefill = new HashMap<>();
+                for (int i = 0; i < args.length && i < cfg.inputs().size(); i++) prefill.put(cfg.inputs().get(i).key(), args[i]);
+                plugin.manager().open(p, dialogId, prefill);
+            }
+            return true;
+        }
+
+        @Override
+        public @NotNull List<String> tabComplete(@NotNull CommandSender sender, @NotNull String alias, @NotNull String[] args) {
+            DialogConfig cfg = plugin.config().dialog(dialogId);
+            if (cfg == null || args.length == 0 || args.length > cfg.inputs().size()) return List.of();
+            List<String> out = new ArrayList<>();
+            Input in = cfg.inputs().get(args.length - 1);
+            if (in instanceof Drop d) d.options().forEach(o -> out.add(o.id()));
+            else if (in instanceof Toggle) out.addAll(List.of("true", "false"));
+            else if (in instanceof Text t && t.check().kind() == Kind.PLAYER) Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+            return filter(out, args[args.length - 1]);
+        }
+    }
+
+    private static List<String> filter(List<String> all, String prefix) {
+        List<String> out = new ArrayList<>(all);
+        out.removeIf(s -> !s.toLowerCase(Locale.ROOT).startsWith(prefix.toLowerCase(Locale.ROOT)));
+        return out;
+    }
+
+    private final class Admin extends Command {
+        private static final List<String> SUBS = List.of("help", "reload", "list", "open", "editor", "test", "diag");
+
+        Admin() {
+            super("legendarydialog", "LegendaryDialog administration", "/legendarydialog help", List.of("ldialog", "ld"));
+        }
+
+        @Override
+        public boolean execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
+            ConfigManager c = plugin.config();
+            if (!sender.hasPermission("legendarydialog.admin")) { c.send(sender, "no-permission"); return true; }
+            String sub = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+            Player self = sender instanceof Player p ? p : null;
+            switch (sub) {
+                case "reload" -> reload(sender);
+                case "list" -> {
+                    List<DialogConfig> all = c.dialogs().stream().filter(d -> !d.id().equals("legendary_test")).toList();
+                    c.send(sender, "list-header", "count", String.valueOf(all.size()));
+                    for (DialogConfig d : all) c.send(sender, "list-entry", "id", d.id(),
+                            "flags", ((d.quick() ? " G" : "") + (d.pauseMenu() ? " ESC" : "") + (d.commands().isEmpty() ? "" : " /" + String.join(" /", d.commands()))).strip());
+                }
+                case "open" -> {
+                    Player target = args.length >= 3 ? Bukkit.getPlayerExact(args[2]) : self;
+                    if (args.length < 2) c.send(sender, "help", "label", "legendarydialog");
+                    else if (args.length >= 3 && !sender.hasPermission("legendarydialog.open.others")) c.send(sender, "no-permission");
+                    else if (target == null) c.send(sender, args.length >= 3 ? "player-not-found" : "player-only", "player", args.length >= 3 ? args[2] : "");
+                    else plugin.manager().open(target, args[1].toLowerCase(Locale.ROOT));
+                }
+                case "editor" -> {
+                    if (self == null) c.send(sender, "player-only");
+                    else if (!sender.hasPermission("legendarydialog.editor")) c.send(sender, "no-permission");
+                    else if (args.length < 2) c.send(sender, "help", "label", "legendarydialog");
+                    else if (!plugin.router().nativeUsable()) c.send(sender, "editor-native-only");
+                    else plugin.router().nativeAdapter().edit(self, args[1].toLowerCase(Locale.ROOT));
+                }
+                case "test" -> { if (self != null) plugin.manager().open(self, "legendary_test"); else c.send(sender, "player-only"); }
+                case "diag" -> {
+                    Player target = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : self;
+                    if (target == null) c.send(sender, args.length >= 2 ? "player-not-found" : "player-only", "player", args.length >= 2 ? args[1] : "");
+                    else diag(sender, target);
+                }
+                default -> c.send(sender, "help", "label", label);
+            }
+            return true;
+        }
+
+        /** Why this player gets the native dialog, a Bedrock form or the chest GUI. Reads only caches: safe from any thread. */
+        private void diag(CommandSender sender, Player target) {
+            ConfigManager c = plugin.config();
+            DialogRouter router = plugin.router();
+            DialogRouter.Route route = router.explain(target);
+            int protocol = plugin.hooks().protocol(target.getUniqueId());
+            java.util.Locale locale = ConfigManager.localeOf(target);
+            c.send(sender, "diag", "player", target.getName(), "platform", route.platform().name(),
+                    "adapter", router.adapterFor(target).getClass().getSimpleName(), "reason_raw", c.raw(sender, "diag-reason-" + route.reason()),
+                    "server", router.server().major() + "." + router.server().minor() + "." + router.server().patch(), "protocol", protocol == -1 ? "?" : String.valueOf(protocol),
+                    "locale", locale == null ? "?" : locale.toString(), "bedrock", String.valueOf(plugin.hooks().bedrock(target.getUniqueId())));
+        }
+
+        private void reload(CommandSender sender) {
+            ConfigManager c = plugin.config();
+            c.send(sender, "reload-start");
+            c.reloadAsync().whenComplete((r, error) -> {
+                Runnable report = () -> {
+                    if (error != null) { plugin.getLogger().severe("Reload failed: " + error); c.send(sender, "reload-failed", "error", String.valueOf(error.getMessage())); return; }
+                    c.logProblems(r);
+                    c.send(sender, "reload-done", "count", String.valueOf(r.loaded()), "ms", String.valueOf(r.ms()), "failed", String.valueOf(r.failed()));
+                    r.problems().stream().limit(5).forEach(pr -> c.send(sender, "reload-problem", "problem", pr.split("\n")[0]));
+                    if (r.problems().size() > 5) c.send(sender, "reload-more-problems", "count", String.valueOf(r.problems().size() - 5));
+                };
+                if (sender instanceof Player p) plugin.sched().entity(p, report); else report.run();   // players must be messaged from their own thread
+            });
+        }
+
+        @Override
+        public @NotNull List<String> tabComplete(@NotNull CommandSender sender, @NotNull String alias, @NotNull String[] args) {
+            if (!sender.hasPermission("legendarydialog.admin")) return List.of();
+            List<String> out = new ArrayList<>();
+            if (args.length == 1) out.addAll(SUBS);
+            else if (args.length == 2 && (args[0].equalsIgnoreCase("open") || args[0].equalsIgnoreCase("editor"))) plugin.config().dialogs().forEach(d -> { if (!d.id().equals("legendary_test")) out.add(d.id()); });
+            else if (args.length == 2 && args[0].equalsIgnoreCase("diag")) Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+            else if (args.length == 3 && args[0].equalsIgnoreCase("open")) Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+            return filter(out, args.length == 0 ? "" : args[args.length - 1]);
+        }
+    }
+}

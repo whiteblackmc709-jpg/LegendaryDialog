@@ -1,0 +1,42 @@
+# ============================================================
+#  LegendaryDialog - config.yml          (hot-reload: /legendarydialog reload)
+# ============================================================
+# Dialog files live in plugins/LegendaryDialog/dialogs/*.yml (one dialog per file, file name = dialog id).
+# NOTE: quick_action / pause_menu (G key / ESC menu) are registered while the server boots,
+#       so adding or removing those flags needs a restart. Everything else hot-reloads.
+
+debug: false
+
+commands:
+  # Replace a command that another plugin already owns (e.g. /pay, /settings) with the dialog.
+  override-existing: false
+
+security:
+  # [op] actions temporarily grant OP (restored in try/finally). Leave OFF unless you really need it.
+  allow-op-actions: false
+
+# Micro-interactions. Format "sound.key;volume;pitch". In actions use:  [sound] click | error | success
+sounds:
+  click: "ui.button.click;1;1.2"                    # opening a dialog / pressing a button
+  error: "entity.villager.no;1;1.0"                 # invalid input / denied click
+  success: "entity.experience_orb.pickup;1;1.5"     # completed action
+
+fallback:
+  # Native dialogs need BOTH a Paper 1.21.6+ server and a Java 1.21.6+ client.
+  #  - Server older than 1.21.6 (down to 1.20.4): every Java player gets the chest-GUI form (automatic).
+  #  - Server 1.21.6+: clients below this protocol (771 = Java 1.21.6) get the chest-GUI form.
+  #    Detecting old clients needs ViaVersion; without it every Java client is treated as native.
+  native-min-protocol: 771
+  native-min-server: "1.21.7"      # Paper version from which the native Dialog API is used
+  bedrock:
+    enabled: true                    # Floodgate required: dialogs become Cumulus forms
+  legacy:
+    enabled: true
+    mode: CHEST                      # CHEST = chest GUI form (inputs are typed in chat) | NOTICE = just a notice | NONE
+
+language:
+  # Each player sees plugin messages in their own client language when lang/<ll_cc>.yml or lang/<ll>.yml exists
+  # (e.g. lang/en_us.yml, lang/vi_vn.yml, lang/en.yml). Missing keys fall back to default, then to messages.yml.
+  per-player: true
+  default: ""                        # lang file name (without .yml) used when the player's language has no file; "" = messages.yml
+  # Dialog texts can use {t:some.key} too: it is replaced by that key from the viewer's lang file (or messages.yml).

@@ -1,0 +1,59 @@
+# ============================================================
+#  player_settings - /settings. Each toggle opens with the player's CURRENT value and is exposed to
+#  PlaceholderAPI as %legendarydialog_setting_<key>% (scoreboards, TPA/chat plugins...). Unset = ON.
+# ============================================================
+title: "<gradient:#00F5A0:#00D9F5><bold>CÀI ĐẶT</bold></gradient>"
+type: multi_action
+columns: 1
+button_width: 310
+commands: [settings]
+
+body:
+  header:
+    type: message
+    width: 310
+    text:
+      - "<#A8B2D1>Tùy chỉnh trải nghiệm của bạn."
+      - "<#A8B2D1>Bật <#06D6A0>✔ <#A8B2D1>hoặc tắt <#EF476F>✖ <#A8B2D1>từng mục rồi bấm Lưu."
+
+inputs:
+  tpa:
+    type: toggle
+    label: "<#E2E8F0>Nhận yêu cầu TPA"
+    initial: "%legendarydialog_setting_tpa% == true"
+  msg:
+    type: toggle
+    label: "<#E2E8F0>Nhận tin nhắn riêng"
+    initial: "%legendarydialog_setting_msg% == true"
+  pay:
+    type: toggle
+    label: "<#E2E8F0>Nhận chuyển tiền"
+    initial: "%legendarydialog_setting_pay% == true"
+  scoreboard:
+    type: toggle
+    label: "<#E2E8F0>Hiển thị Scoreboard"
+    initial: "%legendarydialog_setting_scoreboard% == true"
+
+buttons:
+  save:
+    label: "<#00E5FF>💾 Lưu Cài Đặt"
+    icon: WRITABLE_BOOK
+    tooltip: "<#8892B0>Áp dụng ngay các thay đổi"
+    actions:
+      - "[setting] tpa %input_tpa%"
+      - "[setting] msg %input_msg%"
+      - "[setting] pay %input_pay%"
+      - "[setting] scoreboard %input_scoreboard%"
+      # Persist through LuckPerms instead (needs LuckPerms):
+      # - "[perm_set] legendary.setting.tpa %input_tpa%"
+      - "[sound] success"
+      - "[actionbar] <#06D6A0>✔ <#E2E8F0>Đã lưu cài đặt"
+      - "[close]"
+
+exit_button:
+  label: "<#A8B2D1>← Quay Lại"
+  icon: ARROW
+  tooltip: "<#8892B0>Trở về menu trước"
+  width: 310
+  actions:
+    - "[back]"

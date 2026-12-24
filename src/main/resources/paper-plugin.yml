@@ -1,0 +1,46 @@
+name: LegendaryDialog
+version: '${version}'
+main: com.legendarydialog.LegendaryDialogPlugin
+bootstrapper: com.legendarydialog.LegendaryDialogBootstrap
+api-version: '1.20'
+folia-supported: true
+description: Modern Dialog menus, forms and Quick Actions for Paper 1.20.4+ (native Dialog API on 1.21.6+, chest/Bedrock forms elsewhere).
+authors: [LegendaryDialog]
+
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    floodgate:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    ViaVersion:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    LuckPerms:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  legendarydialog.admin:
+    description: Use /legendarydialog admin commands
+    default: op
+  legendarydialog.editor:
+    description: Use the in-game dialog editor
+    default: op
+  legendarydialog.open.others:
+    description: Open a dialog for another player
+    default: op

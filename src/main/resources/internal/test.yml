@@ -1,0 +1,45 @@
+# Built-in demo for /legendarydialog test (every control type). Not written to the dialogs folder.
+title: "<gradient:#00F5A0:#00D9F5><bold>LegendaryDialog Test</bold></gradient>"
+type: multi_action
+columns: 1
+body:
+  info:
+    type: message
+    text: "<#A8B2D1>Thử mọi loại ô nhập. Kết quả được gửi vào chat."
+    width: 300
+  item:
+    type: item
+    material: DIAMOND
+    description: "<#00E5FF>Item 3D trong dialog"
+inputs:
+  text:
+    type: text
+    label: "Văn bản"
+    max_length: 32
+    validation: {type: none, required: false}
+  number:
+    type: slider
+    label: "Thanh trượt"
+    min: 0
+    max: 10
+    initial: 3
+    step: 1
+  flag:
+    type: toggle
+    label: "Nút gạt"
+    initial: "false"
+  pick:
+    type: dropdown
+    label: "Danh sách"
+    options: {one: "Một", two: "Hai", three: "Ba"}
+    initial: two
+buttons:
+  show:
+    label: "<#06D6A0>Gửi kết quả"
+    actions:
+      - "[message] <#A8B2D1>text=<white>%input_text% <#A8B2D1>number=<white>%input_number% <#A8B2D1>flag=<white>%input_flag% <#A8B2D1>pick=<white>%input_pick%"
+      - "[sound] entity.experience_orb.pickup;1;1.2"
+exit_button:
+  label: "<#EF476F>Đóng"
+  actions:
+    - "[close]"

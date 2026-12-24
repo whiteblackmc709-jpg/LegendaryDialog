@@ -1,0 +1,85 @@
+# ============================================================
+#  LegendaryDialog - messages.yml        (MiniMessage; {placeholders} are filled by the plugin)
+#  Palette: accent #00E5FF | text #E2E8F0 | body #A8B2D1 | tip #8892B0 | highlight #FFD166
+#           success #06D6A0 | error #EF476F | divider #4A5568
+#  {prefix} can also be used inside any [message] action in dialog files.
+# ============================================================
+prefix: "<#00E5FF><bold>SMP</bold> <#4A5568>┃ <#E2E8F0>"
+plain: "{message_raw}"
+error-prefix: "<#EF476F>✖ "
+
+# --- general ---
+no-permission: "<#EF476F>Bạn không có quyền thực hiện điều này."
+player-only: "<#EF476F>Lệnh này chỉ dành cho người chơi."
+player-not-found: "<#EF476F>Không tìm thấy người chơi <#FFD166>{player}<#EF476F>."
+dialog-not-found: "<#EF476F>Không tìm thấy menu <#FFD166>{id}<#EF476F>."
+dialog-error: "<#EF476F>Không thể mở menu lúc này. Hãy báo cho quản trị viên."
+requirement-failed: "<#EF476F>Bạn chưa đủ điều kiện để dùng mục này."
+
+# --- input validation (shown as a red banner on top of the form; {label}, {input}, {min}, {max}) ---
+validation-required: "Vui lòng nhập <#FFD166>{label}</#FFD166>."
+validation-too-long: "<#FFD166>{label}</#FFD166> tối đa {max} ký tự."
+validation-integer: "<#FFD166>{label}</#FFD166> phải là số nguyên."
+validation-number: "<#FFD166>{label}</#FFD166> phải là một số hợp lệ."
+validation-money: "<#FFD166>{label}</#FFD166> phải là số dương, ví dụ 1000 hoặc 50k."
+validation-range: "<#FFD166>{label}</#FFD166> phải nằm trong khoảng <#FFD166>{min}</#FFD166> - <#FFD166>{max}</#FFD166>."
+validation-option: "Lựa chọn của <#FFD166>{label}</#FFD166> không hợp lệ."
+validation-player: "Người chơi <#FFD166>{input}</#FFD166> không online."
+validation-self: "Bạn không thể tự chuyển cho chính mình."
+validation-regex: "<#FFD166>{label}</#FFD166> chứa ký tự không hợp lệ."
+
+# --- actions ---
+unsafe-input: "<#EF476F>Dữ liệu nhập chứa ký tự không an toàn và đã bị chặn."
+economy-unavailable: "<#EF476F>Hệ thống kinh tế hiện không khả dụng."
+not-enough-money: "<#EF476F>Bạn không đủ tiền."
+luckperms-unavailable: "<#EF476F>LuckPerms chưa được cài đặt."
+click-to-open: "<#E2E8F0>Bấm để mở liên kết: <#00E5FF><u>{url}</u>"
+click-to-copy: "<#E2E8F0>Bấm vào đây để sao chép."
+
+# --- fallbacks ---
+bedrock-send-failed: "<#EF476F>Không thể gửi biểu mẫu tới thiết bị Bedrock của bạn."
+legacy-upgrade: "<#FFD166>Giao diện này chưa khả dụng trên phiên bản của bạn. Hãy nâng cấp Minecraft Java lên <#E2E8F0>1.21.6+<#FFD166> để dùng đầy đủ."
+
+# --- chest-GUI forms (servers/clients without native dialogs) ---
+legacy-input-value: "<#A8B2D1>Giá trị: <#FFD166>{value}"
+legacy-input-empty: "<#8892B0>(trống)"
+legacy-click-type: "<#4A5568>▸ <#8892B0>Bấm để nhập trong chat"
+legacy-slider-range: "<#8892B0>Khoảng {min} - {max}"
+legacy-slider-hint: "<#4A5568>▸ <#8892B0>Chuột trái <#06D6A0>+{a} <#4A5568>┃ <#8892B0>Chuột phải <#EF476F>-{a}"
+legacy-slider-hint2: "<#4A5568>▸ <#8892B0>Shift <#06D6A0>±{b} <#4A5568>┃ <#8892B0>Phím Q <#06D6A0>+{c} <#4A5568>┃ <#8892B0>Ctrl+Q <#EF476F>-{c}"
+legacy-toggle-on: "<#06D6A0>✔ Bật"
+legacy-toggle-off: "<#EF476F>✖ Tắt"
+legacy-toggle-hint: "<#4A5568>▸ <#8892B0>Bấm để đổi"
+legacy-option-selected: "<#00E5FF>▸ <#E2E8F0>{option_raw}"
+legacy-option: "<#8892B0>  {option_raw}"
+legacy-prev: "<#E2E8F0>← Trang trước"
+legacy-next: "<#E2E8F0>Trang sau →"
+legacy-page-info: "<#8892B0>Trang <#FFD166>{page}<#8892B0>/<#FFD166>{pages}"
+legacy-dropdown-hint: "<#4A5568>▸ <#8892B0>Trái: tiếp theo <#4A5568>┃ <#8892B0>Phải: trước đó"
+prompt-input: "<#E2E8F0>Nhập <#FFD166>{label}</#FFD166> vào chat <#8892B0>{hint}<newline><#4A5568>▸ <#8892B0>Gõ <#E2E8F0>huy <#8892B0>hoặc <#E2E8F0>cancel <#8892B0>để thoát (30 giây)"
+prompt-cancelled: "<#A8B2D1>Đã hủy nhập."
+prompt-timeout: "<#A8B2D1>Hết thời gian nhập, đã quay lại menu."
+
+# --- editor ---
+editor-native-only: "<#EF476F>Trình chỉnh sửa cần server Paper 1.21.6+ và client Java 1.21.6+. Hãy sửa file trong plugins/LegendaryDialog/dialogs/ rồi /legendarydialog reload."
+editor-load-failed: "<#EF476F>Không đọc được file menu: <#A8B2D1>{error}"
+editor-expired: "<#FFD166>Phiên chỉnh sửa đã hết hạn, hãy mở lại bằng /legendarydialog editor."
+
+# --- admin command ---
+help: "<#00E5FF><bold>LegendaryDialog</bold><newline><#4A5568>▸ <#E2E8F0>/{label} reload <#8892B0>tải lại cấu hình<newline><#4A5568>▸ <#E2E8F0>/{label} list <#8892B0>danh sách menu<newline><#4A5568>▸ <#E2E8F0>/{label} open <id> [người chơi] <#8892B0>mở menu<newline><#4A5568>▸ <#E2E8F0>/{label} editor <id> <#8892B0>chỉnh sửa trực tiếp<newline><#4A5568>▸ <#E2E8F0>/{label} test <#8892B0>menu thử mọi loại ô nhập<newline><#4A5568>▸ <#E2E8F0>/{label} diag [người chơi] <#8892B0>vì sao người chơi nhận giao diện nào"
+reload-start: "<#A8B2D1>Đang tải lại..."
+reload-done: "<#06D6A0>✔ <#E2E8F0>Đã tải lại <#FFD166>{count} <#E2E8F0>menu trong <#FFD166>{ms}ms <#4A5568>┃ <#A8B2D1>{failed} lỗi"
+reload-failed: "<#EF476F>✖ Tải lại thất bại: <#A8B2D1>{error}"
+reload-problem: "<#FFD166>• <#A8B2D1>{problem}"
+reload-more-problems: "<#8892B0>...và {count} cảnh báo khác trong console."
+list-header: "<#E2E8F0>Menu đã tải <#4A5568>┃ <#FFD166>{count}"
+list-entry: "<#4A5568>• <#E2E8F0>{id} <#8892B0>{flags}"
+
+# --- diagnostics (/legendarydialog diag) ---
+diag: "<#00E5FF><bold>Chẩn đoán</bold> <#A8B2D1>{player}<newline><#4A5568>▸ <#8892B0>Giao diện <#FFD166>{platform} <#4A5568>┃ <#8892B0>Adapter <#FFD166>{adapter}<newline><#4A5568>▸ <#8892B0>Lý do <#E2E8F0>{reason_raw}<newline><#4A5568>▸ <#8892B0>Server <#E2E8F0>{server} <#4A5568>┃ <#8892B0>Protocol <#E2E8F0>{protocol} <#4A5568>┃ <#8892B0>Ngôn ngữ <#E2E8F0>{locale} <#4A5568>┃ <#8892B0>Bedrock <#E2E8F0>{bedrock}"
+diag-reason-native: "client và server đều hỗ trợ hộp thoại gốc"
+diag-reason-bedrock: "người chơi Bedrock qua Floodgate, dùng biểu mẫu Cumulus"
+diag-reason-bedrock-disabled: "người chơi Bedrock nhưng fallback.bedrock.enabled = false"
+diag-reason-server-old: "server Paper cũ hơn fallback.native-min-server"
+diag-reason-client-old: "protocol của client thấp hơn fallback.native-min-protocol"
+diag-reason-no-native-api: "module nativeui không được nạp (server không có Dialog API)"
