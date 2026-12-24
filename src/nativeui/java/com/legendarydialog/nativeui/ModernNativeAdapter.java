@@ -71,7 +71,16 @@ public final class ModernNativeAdapter implements DialogAdapter, Listener {
     // ================================================================ DialogAdapter
 
     @Override public void openDialog(Player p, DialogConfig cfg, Map<String, String> values, Component error) { p.showDialog(build(cfg, p, values, error)); }
-    @Override public void closeDialog(Player p) { p.closeDialog(); }
+    @Override public void closeDialog(Player p) {
+        try {
+            // Adventure added Audience#closeDialog after Paper 1.21.7. Invoke it when available so newer
+            // servers preserve the previous screen; on 1.21.7 fall back to Bukkit's compatible closeInventory().
+            Class<?> audience = Class.forName("net.kyori.adventure.audience.Audience", false, p.getClass().getClassLoader());
+            audience.getMethod("closeDialog").invoke(p);
+        } catch (ReflectiveOperationException | LinkageError unavailable) {
+            p.closeInventory();
+        }
+    }
     @Override public boolean supportsNativeDialog() { return true; }
     @Override public void cleanup(UUID id) { editor.cleanup(id); }
     @Override public boolean edit(Player p, String dialogId) { editor.open(p, dialogId); return true; }
