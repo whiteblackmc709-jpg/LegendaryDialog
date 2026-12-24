@@ -329,14 +329,20 @@ public final class DialogManager {
 
     private void launch(Player p, String id, Opts o) {
         if (p == null) return;
+        // ConfigManager publishes immutable snapshots, so resolving an id here is safe from any thread.
+        DialogConfig cfg = plugin.config().dialog(id);
+        if (cfg == null) {
+            // Do not increment epoch: WAIT_FOR_RESPONSE must still close when no dialog was actually opened.
+            plugin.sched().entity(p, () -> {
+                if (p.isOnline()) plugin.config().send(p, "dialog-not-found", "id", id);
+            });
+            return;
+        }
+
         Session session = sessions.computeIfAbsent(p.getUniqueId(), k -> new Session());
-        session.epoch.incrementAndGet(); // invalidate pending wait-for-response actions immediately
-        // Resolve the dialog and send player-facing messages only on the player's owning thread (Folia-safe).
+        session.epoch.incrementAndGet(); // invalidate pending wait-for-response actions before scheduling
         plugin.sched().entity(p, () -> {
-            if (!p.isOnline()) return;
-            DialogConfig cfg = plugin.config().dialog(id);
-            if (cfg == null) plugin.config().send(p, "dialog-not-found", "id", id);
-            else doOpen(p, cfg, o);
+            if (p.isOnline()) doOpen(p, cfg, o);
         });
     }
 
