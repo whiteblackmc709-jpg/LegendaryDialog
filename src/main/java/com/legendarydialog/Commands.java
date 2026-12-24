@@ -157,14 +157,15 @@ final class Commands {
                 ConfigManager c = plugin.config();
                 DialogRouter router = plugin.router();
                 DialogRouter.Route route = router.explain(target);
+                String adapter = router.adapterFor(target).getClass().getSimpleName();
                 int protocol = plugin.hooks().protocol(target.getUniqueId());
                 java.util.Locale locale = ConfigManager.localeOf(target);
+                boolean bedrock = plugin.hooks().bedrock(target.getUniqueId());
+                String server = router.server().major() + "." + router.server().minor() + "." + router.server().patch();
                 Runnable output = () -> c.send(sender, "diag", "player", targetName, "platform", route.platform().name(),
-                        "adapter", router.adapterFor(target).getClass().getSimpleName(), "reason_raw", c.raw(sender, "diag-reason-" + route.reason()),
-                        "server", router.server().major() + "." + router.server().minor() + "." + router.server().patch(),
-                        "protocol", protocol == -1 ? "?" : String.valueOf(protocol),
-                        "locale", locale == null ? "?" : locale.toString(),
-                        "bedrock", String.valueOf(plugin.hooks().bedrock(target.getUniqueId())));
+                        "adapter", adapter, "reason_raw", c.raw(sender, "diag-reason-" + route.reason()),
+                        "server", server, "protocol", protocol == -1 ? "?" : String.valueOf(protocol),
+                        "locale", locale == null ? "?" : locale.toString(), "bedrock", String.valueOf(bedrock));
                 sendToSender(sender, output);
             };
 
