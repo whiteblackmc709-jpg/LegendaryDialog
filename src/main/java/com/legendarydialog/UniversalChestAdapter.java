@@ -68,7 +68,7 @@ final class UniversalChestAdapter implements Listener, DialogAdapter {
         @Override public @NotNull Inventory getInventory() { return inventory; }
     }
 
-    private record Prompt(State state, Text input) { }
+    private record Prompt(State state, Text input, int page) { }
 
     private final LegendaryDialogPlugin plugin;
     private final Map<UUID, Prompt> prompts = new ConcurrentHashMap<>();
@@ -312,7 +312,7 @@ final class UniversalChestAdapter implements Listener, DialogAdapter {
     // ================================================================ chat prompt
 
     private void prompt(Player p, State st, Text input, int page) {
-        Prompt prompt = new Prompt(st, input);
+        Prompt prompt = new Prompt(st, input, page);
         prompts.put(p.getUniqueId(), prompt);
         p.closeInventory();
         plugin.config().send(p, "prompt-input", "label", Util.plain(input.label()), "hint", input.hint());
@@ -334,7 +334,7 @@ final class UniversalChestAdapter implements Listener, DialogAdapter {
             String text = raw.replaceAll("[\\p{Cntrl}§]", "").strip(), lower = text.toLowerCase(Locale.ROOT);
             if (lower.equals("cancel") || lower.equals("huy") || lower.equals("hủy")) plugin.config().send(p, "prompt-cancelled");
             else prompt.state().values.put(prompt.input().key(), text.substring(0, Math.min(text.length(), prompt.input().max())));
-            render(p, prompt.state(), 0);
+            render(p, prompt.state(), prompt.page());
         });
     }
 }
